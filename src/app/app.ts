@@ -6,11 +6,12 @@ import { User } from './models/user-model';
 import { Page } from './models/page';
 
 @Component({
-  imports: [],
+  imports: [RouterOutlet],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
+//Hapa acha tupite wote kaka hizi codes za users ziweke kwenye comp ya users kaka hii iwe entry point
 export class App {
 
   private userService = inject(UserService);
