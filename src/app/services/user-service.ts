@@ -1,14 +1,17 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { inject, Injectable, Service } from '@angular/core';
 import { API_CONFIG as api } from '../../config/api.config';
-import { Observable } from 'rxjs';
-import { User } from '../models/user-model';
+import { map, Observable } from 'rxjs';
+import { User, UserGL } from '../models/user-model';
 import { Page } from '../models/page';
+import { Apollo, gql } from 'apollo-angular';
 
 @Injectable({
   providedIn: 'root',
 })
 export class UserService {
+
+  private readonly apollo = inject(Apollo)
   private readonly http: HttpClient = inject(HttpClient);
   private readonly baseUrl = `${api.apiUrl}/users`;
   private readonly apiKey = api.apiKey;
@@ -19,5 +22,32 @@ export class UserService {
     return this.http.get<Page<User>>(`${this.baseUrl}`, {
       headers: this.headers,
     });
+  }
+
+  getUsersGL(): Observable<UserGL[]> {
+    return this.apollo.watchQuery<{ users: { data: UserGL[] } }>({
+        query: gql`
+            query {
+                users {
+                    data {
+                        id
+                        name
+                        email
+                        phone
+                        username
+                        address {
+                            street
+                            city
+                            zipcode
+                        }
+                    }
+                }
+            }
+        `
+    }).valueChanges.pipe(
+        map(result =>
+          result.dataState === 'complete' ? result.data.users.data : []
+        )
+    );
   }
 }
